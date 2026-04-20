@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>못난이 프로젝트 - Ugly But Valuable</title>
+    
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍋</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Gaegu', cursive, sans-serif;
+            font-size: 24px; 
+            background: linear-gradient(135deg, #fdfbf7 0%, #f1f8e9 100%);
+            min-height: 100vh;
+            color: #4a4a4a;
+            letter-spacing: 1px;
+        }
+        .container { max-width: 600px; margin: 0 auto; background: rgba(255,255,255,0.9); min-height: 100vh; position: relative; padding-bottom: 90px; overflow-x: hidden; }
+        .page { display: none; padding: 20px; animation: fadeIn 0.4s; }
+        .page.active { display: block; }
+
+        /* 1. 시작 페이지 배경 못난이 농산물 */
+        #start-page {
+            background: url('https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=800&q=80') no-repeat center center;
+            background-size: cover;
+            position: relative;
+        }
+        #start-page::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255, 255, 255, 0.85);
+        }
+        #start-page > * { position: relative; z-index: 1; }
+
+        .header { background: linear-gradient(135deg, #a5d6a7 0%, #81c784 100%); color: white; padding: 25px 20px; text-align: center; border-radius: 0 0 25px 25px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .header h1 { font-size: 40px; text-shadow: 1px 1px 3px rgba(0,0,0,0.1); }
+
+        .btn {
+            display: block; width: 100%; padding: 18px;
+            background: linear-gradient(135deg, #ffb74d 0%, #ffa726 100%);
+            color: white; text-align: center; border-radius: 20px;
+            font-family: inherit; font-size: 28px; font-weight: bold; margin-bottom: 15px; border: none; cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 167, 38, 0.3); transition: 0.2s;
+        }
+        .btn:active { transform: scale(0.96); }
+        .btn-green { background: linear-gradient(135deg, #81c784 0%, #66bb6a 100%); box-shadow: 0 4px 12px rgba(102, 187, 106, 0.3); }
+        .btn-outline { background: white; color: #66bb6a; border: 2px solid #66bb6a; }
+
+        .card { background: white; border: 2px dashed #c8e6c9; border-radius: 25px; padding: 20px; margin-bottom: 15px; }
+        
+        textarea, input[type="text"], input[type="file"] { width: 100%; font-family: inherit; font-size: 24px; padding: 15px; border: 2px solid #e0e0e0; border-radius: 15px; margin-bottom: 15px; background: #fffcf5; }
+        
+        .rank-item { display: flex; justify-content: space-between; padding: 12px; background: #fafafa; border-radius: 10px; margin-bottom: 8px; border-left: 5px solid #81c784; font-size: 24px; cursor: pointer; transition: 0.2s;}
+        .rank-item:hover { background: #f0f0f0; }
+        .rank-1 { border-left-color: #ffd54f; background: #fffde7; font-weight: bold; font-size: 28px; }
+
+        .emoji-container { display: flex; justify-content: space-between; margin: 15px 0; }
+        .emoji-slot { width: 18%; aspect-ratio: 1; background: #f1f8e9; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 45px; border: 2px solid #c8e6c9; cursor: pointer; }
+        
+        /* 4. 실제 일러스트 캐릭터 적용 및 애니메이션 */
+        .hero-container { position: relative; text-align: center; background: #fff; padding: 20px 10px; border-radius: 25px; border: 3px solid #aed581; margin-top: 30px; margin-bottom: 20px;}
+        .character-wrapper { position: relative; width: 150px; height: 150px; margin: 0 auto; cursor: pointer; display: inline-block;}
+        .character-box { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; border: 5px solid #8bc34a; position: relative; z-index: 2; background:#fff; display: flex; align-items: center; justify-content: center; background-image: url('https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=300&fit=crop'); background-size: cover; background-position: center;}
+        
+        @keyframes eatAnim {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15) translateY(-10px); }
+        }
+        @keyframes playAnim {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(-20deg) translateY(-20px); }
+            50% { transform: rotate(20deg) translateY(0); }
+            75% { transform: rotate(-20deg) translateY(-20px); }
+            100% { transform: rotate(0deg) translateY(0); }
+        }
+        @keyframes neighborMove {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .eating { animation: eatAnim 0.6s ease-in-out 2; }
+        .playing { animation: playAnim 0.8s ease-in-out 2; }
+
+        .speech-bubble {
+            display: none; position: absolute; top: -60px; left: 50%; transform: translateX(-50%);
+            background: white; border: 3px solid #8bc34a; padding: 10px 15px; border-radius: 20px;
+            font-size: 24px; font-weight: bold; color: #2e7d32; white-space: nowrap; z-index: 10;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1); animation: popIn 0.3s ease-out forwards;
+        }
+        .speech-bubble::after { content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); border-width: 10px 10px 0; border-style: solid; border-color: #8bc34a transparent transparent transparent; }
+        
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); max-width: 600px; width: 100%; background: white;
+            display: none; justify-content: space-around; padding: 15px 0; border-radius: 25px 25px 0 0;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.05); z-index: 100; border-top: 2px solid #eee;
+        }
+        .nav-item { text-align: center; color: #bdbdbd; font-size: 24px; cursor: pointer; flex: 1; font-weight: bold; }
+        .nav-item.active { color: #ffb74d; text-shadow: 1px 1px 2px rgba(255, 167, 38, 0.2); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { 0% { transform: translate(-50%, 10px); opacity: 0; } 100% { transform: translate(-50%, 0); opacity: 1; } }
+        
+        .chat-bubble { background: #fff; border: 2px solid #e0e0e0; border-radius: 15px; padding: 15px; margin-bottom: 10px; animation: fadeIn 0.5s; }
+        .chat-bubble.mine { border-color: #ffb74d; background: #fffcf5; }
+
+        /* 모달 스타일 */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 30px; border-radius: 20px; width: 90%; max-width: 400px; text-align: center; border: 4px solid #81c784; }
+        
+        /* 다중 주제 스크롤 */
+        .topic-scroll { display: flex; overflow-x: auto; gap: 15px; padding: 10px 0; }
+        .topic-scroll::-webkit-scrollbar { height: 8px; }
+        .topic-scroll::-webkit-scrollbar-thumb { background: #c8e6c9; border-radius: 10px; }
+        .topic-card { min-width: 140px; text-align: center; }
+        .topic-card img { width: 100%; height: 100px; object-fit: cover; border-radius: 15px; margin-bottom: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);}
+    </style>
+</head>
+<body>
+
+<button id="musicToggleBtn" style="position:fixed; top:20px; right:20px; width:auto; padding:10px 15px; font-size:20px; z-index:1000; border-radius:15px; border:2px solid #66bb6a; background:white; color:#66bb6a; cursor:pointer; font-family: 'Gaegu', cursive, sans-serif; font-weight:bold; box-shadow: 0 4px 8px rgba(0,0,0,0.1);" onclick="toggleMusic()">🎵 음악 켜기</button>
+
+<audio id="bgmAudio" loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<div class="modal-overlay" id="profileModal" onclick="closeModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <h2 id="modalName" style="color:#388e3c; margin-bottom:15px;">이름</h2>
+        <div style="font-size:24px; text-align:left; line-height:1.6; background:#f1f8e9; padding:15px; border-radius:15px;">
+            <p>🎮 참여한 게임 횟수: <strong id="modalGames" style="color:#f57c00;">0</strong>회</p>
+            <p>👑 팀장 수행 횟수: <strong id="modalLeader" style="color:#e53935;">0</strong>회</p>
+            <p>🤝 팀원 수행 횟수: <strong id="modalMember" style="color:#1e88e5;">0</strong>회</p>
+        </div>
+        <div style="margin-top:15px; text-align:left;">
+            <h4 style="color:#ff9800; margin-bottom:5px;">🏆 대표 우승작</h4>
+            <p id="modalWorks" style="font-size:22px; color:#555; background:#fff3e0; padding:10px; border-radius:10px;">작품 내용</p>
+        </div>
+        <button class="btn btn-green" style="margin-top:20px; padding:10px;" onclick="closeModal()">닫기</button>
+    </div>
+</div>
+
+<div class="container">
+    <div id="start-page" class="page active">
+        <h1 style="color: #2e7d32; text-align: center; margin: 30px 0 20px; font-size: 55px; text-shadow: 2px 2px 4px rgba(255,255,255,0.9);">🌱 못난이 프로젝트</h1>
+        <div class="card" style="background: rgba(255,255,255,0.9);">
+            <h3 style="color: #43a047; margin-bottom: 10px; font-size: 30px;">📌 프로젝트 개요</h3>
+            <p style="font-size: 24px; line-height: 1.4;">
+                모양이 울퉁불퉁해서 버려지는 <strong>'못난이 농산물'</strong>들.<br>이 귀여운 친구들에게 이야기를 입혀주고, 생명력을 불어넣어 가치를 높여주세요!
+            </p>
+        </div>
+        <input type="text" id="userName" placeholder="별명을 정해주세요! (예: 꼬마농부)" style="text-align: center; font-size: 28px; padding: 18px; background: rgba(255,255,255,0.9);">
+        <button class="btn btn-green" onclick="startGame()">입장하기 🚀</button>
+    </div>
+
+    <div id="home-page" class="page">
+        <div class="header"><h1>🏠 메인 광장</h1></div>
+        
+        <div class="card" style="text-align: center; border: 3px solid #81c784;">
+            <h2 style="margin-bottom: 15px; color:#388e3c; font-size: 32px;">✨ 오늘의 릴레이 주제들</h2>
+            <div class="topic-scroll">
+                <div class="topic-card">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/e/e4/Lemon.jpg" alt="레몬">
+                    <p>울퉁불퉁 레몬</p>
+                </div>
+                <div class="topic-card">
+                    <img src="https://images.unsplash.com/photo-1590165482129-1b8b27698780?w=200&q=80" alt="당근">
+                    <p>상처입은 꼬마 당근</p>
+                </div>
+                <div class="topic-card">
+                    <img src="https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=200&q=80" alt="감자">
+                    <p>점박이 왕감자</p>
+                </div>
+                <div class="topic-card">
+                    <img src="https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=200&q=80" alt="토마토">
+                    <p>쌍둥이 토마토</p>
+                </div>
+            </div>
+            <button class="btn btn-green" style="margin-top: 15px;" onclick="goPage('game-page', document.querySelectorAll('.nav-item'))">🎮 릴레이 게임 하러가기</button>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom: 10px; color:#f57c00; font-size: 30px;">🏆 명예의 전당 (클릭해보세요!)</h3>
+            <div class="rank-item rank-1" onclick="openModal('레몬대마왕', 152, 30, 122, '신맛 잃은 레몬의 달콤한 여행')"><span>🥇 1위: 레몬대마왕</span><span>12,500 P</span></div>
+            <div class="rank-item" onclick="openModal('당근나라공주', 98, 15, 83, '두 동강 난 당근의 마법')"><span>🥈 2위: 당근나라공주</span><span>9,800 P</span></div>
+            <div class="rank-item" onclick="openModal('토마토케찹', 75, 20, 55, '터진 토마토의 위대한 희생')"><span>🥉 3위: 토마토케찹</span><span>7,100 P</span></div>
+            <div class="rank-item" style="border-left-color: #ccc; background: #fff;" onclick="openModal('나', 12, 2, 10, '아직 우승작이 없습니다.')"><span>👉 내 순위: 15위</span><span>1,200 P</span></div>
+        </div>
+    </div>
+
+    <div id="game-page" class="page">
+        <div class="header"><h1>🏃‍♂️ 이야기 창작소</h1></div>
+        
+        <div class="card" id="game-setup">
+            <h3 style="text-align:center; font-size: 32px; color:#ff9800;">🏃‍♂️ 5인 1조 릴레이 매칭</h3>
+            <p style="text-align: center; margin-bottom: 20px;">팀장 1명, 팀원 5명이 한 팀이 되어<br>순서대로 하나의 글을 완성합니다!<br><span style="font-size:20px; color:#888;">(팀장은 게임 진행의 어려움을 돕습니다)</span></p>
+            <button class="btn btn-outline" id="matchBtn" onclick="startMatchmaking()">🚀 팀 매칭 시작하기</button>
+            <div id="matchStatus" style="display:none; text-align:center; font-size:28px; color:#388e3c; margin-top:15px; font-weight:bold;">매칭 중... ⏳</div>
+        </div>
+
+        <div class="card" id="game-play" style="display: none; border: 3px solid #ffa726;">
+            <div style="background:#e8f5e9; padding:10px; border-radius:15px; text-align:center; margin-bottom:15px;">
+                <p style="font-size: 24px; color:#2e7d32;"><strong>참여 팀: 감자구조대</strong></p>
+                <p style="font-size: 20px; color:#555;">(나의 역할: 3번째 팀원 / 팀장: 동네이장님)</p>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px dashed #ffb74d; padding-bottom: 10px; margin-bottom: 15px;">
+                <h3 id="current-player" style="color: #e53935; font-size: 32px; margin:0;">👤 진행 순서</h3>
+                <span id="turn-indicator" style="background:#fff9c4; padding:5px 15px; border-radius:20px; font-weight:bold; color:#f57c00;">1 / 5</span>
+            </div>
+            
+            <p style="text-align: center; font-size: 24px; color:#4caf50; margin-bottom:10px;">이번 턴에 포함할 이모지 👇</p>
+            
+            <div class="emoji-container" style="justify-content: center; margin-bottom: 20px;">
+                <div class="emoji-slot" id="current-emoji" style="width:100px; height:100px; font-size: 50px; background:#fff; border: 3px solid #ffa726; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">🥔</div>
+            </div>
+            
+            <div id="previous-story" style="background:#f1f8e9; padding:15px; border-radius:15px; margin-bottom:15px; border:2px dashed #c8e6c9;">
+                <strong style="color:#388e3c;">지금까지의 이야기:</strong><br>
+                <span id="full-text-display" style="color:#555; font-size:24px; line-height:1.5;">...</span>
+            </div>
+            
+            <textarea id="gameStoryInput" placeholder="나의 차례가 오면 여기에 작성하세요!" style="height: 120px;" disabled></textarea>
+            
+            <div style="display:flex; gap:10px;">
+                <button class="btn btn-outline" id="teamLeaderBtn" style="display:none; flex:1; font-size:22px; padding:15px;" onclick="askTeamLeader()">🆘 팀장 도움 요청</button>
+                <button class="btn btn-green" id="nextTurnBtn" style="display:none; flex:1; padding:15px;" onclick="submitMyTurn()">나의 글 제출 ➡️</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="community-page" class="page">
+        <div class="header"><h1>💬 수다방 (실시간)</h1></div>
+        <div class="card" style="background:#f1f8e9; border-color:#81c784;">
+            <textarea id="commText" placeholder="농장 친구들과 자유롭게 수다를 떨어보세요!" style="height: 100px; margin-bottom: 5px;"></textarea>
+            <button class="btn btn-green" style="padding: 12px; font-size: 26px;" onclick="postCommunity()">🚀 글 올리기</button>
+        </div>
+        <div id="community-feed">
+            <div class="chat-bubble">
+                <p style="font-size: 26px; color:#388e3c;"><strong>동네이장님</strong></p>
+                <p>오늘 비가 와서 감자들이 좋아하겠네요 허허.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="recipe-page" class="page">
+        <div class="header" style="background: linear-gradient(135deg, #ffb74d 0%, #f57c00 100%);"><h1>🍳 레시피 공유소</h1></div>
+        <div class="card">
+            <h3 style="margin-bottom: 10px; color:#e65100;">나만의 레시피 등록</h3>
+            <input type="text" id="recipeTitle" placeholder="요리 이름 (예: 구운 감자구이)">
+            
+            <label style="display:block; font-size:22px; color:#666; margin-bottom:5px;">요리 사진 업로드 📸</label>
+            <input type="file" id="recipeImage" accept="image/*" onchange="previewRecipeImage(event)">
+            <img id="recipePreview" src="" alt="미리보기" style="width:100%; display:none; border-radius:15px; margin-bottom:15px; box-shadow:0 4px 8px rgba(0,0,0,0.1);">
+            <div id="uploadSuccess" style="display:none; color:#388e3c; font-weight:bold; text-align:center; margin-bottom:15px;">✅ 파일이 정상적으로 등록되었습니다!</div>
+
+            <textarea id="recipeDesc" placeholder="어떻게 만드나요? 레시피를 공유해주세요!"></textarea>
+            <button class="btn" style="background:#ffa726;" onclick="submitRecipe()">🍽️ 레시피 공유하기</button>
+        </div>
+        <div id="recipe-feed">
+            <div class="card" style="border-color:#ffb74d;">
+                <h4 style="font-size:30px;">🍹 새콤달콤 레몬에이드</h4>
+                <p style="color:#666;">못난이 레몬의 즙을 짜서 탄산수와 섞어보세요! 너무 시원해요.</p>
+                <div style="font-size:20px; color:#f57c00; margin-top:10px;">- 요리왕 비룡 님 작성</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="farm-page" class="page">
+        <div class="header" style="background: #ef5350; cursor: pointer; border-radius: 25px;" onclick="window.open('https://uglyus.co.kr/', '_blank')">
+            <h2 style="font-size: 34px;">🔗 진짜 못난이 구출하러 가기</h2>
+            <p style="font-size: 20px; margin-top: 5px;">(어글리어스 사이트로 연결됩니다)</p>
+        </div>
+
+        <h2 style="text-align:center; color:#2e7d32; margin-top: 20px; font-size: 36px;">🌱 나만의 비밀 농장</h2>
+        <p style="text-align:center; color:#666;">몸통을 누르면 말을 걸어요!</p>
+
+        <div class="hero-container">
+            <div class="speech-bubble" id="bubble-1">나랑 놀자! 🥔</div>
+            <input type="text" style="font-family: inherit; font-size: 32px; font-weight:bold; text-align: center; border: none; border-bottom: 2px dashed #8bc34a; width: 90%; margin-bottom: 10px; background: transparent; color:#388e3c;" value="울퉁감자">
+            
+            <div class="character-wrapper" id="myCharacter" onclick="showComfortWord(1)">
+                <div class="character-box"></div>
+            </div>
+
+            <div style="margin-top: 40px; font-size:24px; font-weight:bold;">포만감 게이지</div>
+            <div style="background: #eee; height: 20px; border-radius: 10px; margin: 10px 0; overflow: hidden;"><div id="hungerBar1" style="background: #ff7043; height: 100%; width: 40%; transition: 0.3s;"></div></div>
+            
+            <div style="display:flex; gap:10px; margin-top:15px;">
+                <button class="btn btn-green" style="flex:1; padding:10px;" onclick="feedCharacter('hungerBar1', 'myCharacter', 1)">🍎 밥주기</button>
+                <button class="btn" style="flex:1; padding:10px; background: #42a5f5;" onclick="playWithCharacter('myCharacter', 1)">⚽ 놀아주기</button>
+            </div>
+            
+            <div id="friends-area" style="margin-top: 30px; padding-top:20px; border-top: 2px dashed #aed581; background: #f1f8e9; border-radius: 20px; padding: 15px;">
+                <h4 style="margin-bottom: 15px; color: #2e7d32;">🌳 다른 사람들의 이웃 농장 친구들</h4>
+                <div style="display: flex; justify-content: space-around; align-items:flex-end; height: 120px;">
+                    <div style="text-align:center;">
+                        <img src="https://images.unsplash.com/photo-1590165482129-1b8b27698780?w=100&q=80" style="width:70px; height:70px; border-radius:50%; object-fit:cover; border: 3px solid #ffb74d; animation: neighborMove 3s infinite ease-in-out;">
+                        <div style="font-size:20px; margin-top:5px;">당근공주</div>
+                    </div>
+                    <div style="text-align:center;">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/e/e4/Lemon.jpg" style="width:60px; height:60px; border-radius:50%; object-fit:cover; border: 3px solid #ffd54f; animation: neighborMove 2.5s infinite ease-in-out 1s;">
+                        <div style="font-size:20px; margin-top:5px;">신맛요정</div>
+                    </div>
+                    <div style="text-align:center;">
+                        <img src="https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=100&q=80" style="width:80px; height:80px; border-radius:50%; object-fit:cover; border: 3px solid #ef5350; animation: neighborMove 3.5s infinite ease-in-out 0.5s;">
+                        <div style="font-size:20px; margin-top:5px;">쌍둥이</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="mypage-page" class="page">
+        <div class="header" style="background: #7e57c2;"><h1>👤 내 정보 & 보관함</h1></div>
+        <div class="card" style="text-align: center; border-color: #7e57c2;">
+            <h3 style="color:#5e35b1; font-size: 32px;">나의 누적 포인트</h3>
+            <p style="font-size: 55px; color:#ff9800; font-weight:bold;">1,200 P</p>
+        </div>
+        <div class="card" style="border-color: #81c784;">
+            <h3 style="color:#388e3c; font-size: 28px; margin-bottom: 10px;">📖 내가 제출한 이야기</h3>
+            <div id="my-stories-list">
+                <p style="color:#888;">아직 제출한 이야기가 없습니다. 게임에 참여해보세요!</p>
+            </div>
+        </div>
+        <div class="card" style="border-color: #ffb74d;">
+            <h3 style="color:#f57c00; font-size: 28px; margin-bottom: 10px;">🍳 내가 등록한 레시피</h3>
+            <div id="my-recipes-list">
+                <p style="color:#888;">아직 등록한 레시피가 없습니다.</p>
+            </div>
+        </div>
+        
+        <div class="card" style="background: #fff3e0; border: none; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+            <h3 style="color:#e65100; font-size: 28px; margin-bottom: 15px; text-align:center;">🏆 우승 상품 안내</h3>
+            <ul style="list-style: none; font-size: 22px; line-height: 1.6; padding:0 10px;">
+                <li><strong style="color:#d32f2f;">🥇 1등:</strong> 굿즈화 기회, 못난이 농산물 세트, 1000점</li>
+                <li><strong style="color:#f57c00;">🥈 2등:</strong> 못난이 농산물 세트, 500점</li>
+                <li><strong style="color:#388e3c;">🥉 3등:</strong> 못난이 농산물 세트, 250점</li>
+            </ul>
+            <div style="border-top: 1px dashed #ffb74d; margin-top: 15px; padding-top: 15px; text-align: center; font-size: 20px; color: #666;">
+                ※ 농장은 버전 2입니다.<br>캐릭터 키우는 건 좀 더 특별한 기능입니다!
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-nav" id="bottomNav">
+        <div class="nav-item active" onclick="goPage('home-page', this)">🏠홈</div>
+        <div class="nav-item" onclick="goPage('farm-page', this)">🌱농장</div>
+        <div class="nav-item" onclick="goPage('community-page', this)">💬소통</div>
+        <div class="nav-item" onclick="goPage('recipe-page', this)">🍳레시피</div>
+        <div class="nav-item" onclick="goPage('mypage-page', this)">👤내정보</div>
+    </div>
+</div>
+
+<script>
+    let currentUserName = "익명의 농부";
+
+    function startGame() {
+        try {
+            const name = document.getElementById('userName').value;
+            if(name) currentUserName = name;
+            
+            document.getElementById('bottomNav').style.display = 'flex';
+            goPage('home-page', document.querySelectorAll('.nav-item'));
+            startRealTimeChat();
+            
+            // 사용자가 원할 경우 우측 상단 버튼을 누르도록 유도
+            alert("환영합니다! 우측 상단의 '🎵 음악 켜기' 버튼을 누르면 숲속 배경음악이 재생됩니다.");
+        } catch (e) {
+            console.log(e);
+        }
+    }
+
+    function toggleMusic() {
+        const bgm = document.getElementById('bgmAudio');
+        const btn = document.getElementById('musicToggleBtn');
+        
+        if (bgm.paused) {
+            bgm.volume = 0.4;
+            bgm.play();
+            btn.innerText = "🔇 음악 끄기";
+            btn.style.background = "#66bb6a";
+            btn.style.color = "white";
+        } else {
+            bgm.pause();
+            btn.innerText = "🎵 음악 켜기";
+            btn.style.background = "white";
+            btn.style.color = "#66bb6a";
+        }
+    }
+
+    function goPage(pageId, navElement) {
+        document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+        document.getElementById(pageId).classList.add('active');
+        window.scrollTo(0, 0);
+        
+        document.querySelectorAll('.nav-item').forEach(function(nav) { nav.classList.remove('active'); });
+        if(navElement) navElement.classList.add('active');
+    }
+
+    // --- 3. 5인 1조 팀 릴레이 시뮬레이션 ---
+    let relayTurn = 1;
+    const maxRelayTurns = 5;
+    let relayStory = "";
+    const relayMockTexts = [
+        "어느 날 감자 마을에", // 1번 팀원
+        "거대한 토끼가 나타났어요!", // 2번 팀원
+        "", // 3번 팀원 (나)
+        "우리는 당근을 던지며 방어했고", // 4번 팀원
+        "결국 토끼와 친구가 되었답니다." // 5번 팀원
+    ];
+
+    function startMatchmaking() {
+        document.getElementById('matchBtn').style.display = 'none';
+        document.getElementById('matchStatus').style.display = 'block';
+        
+        // 매칭 딜레이 시뮬레이션
+        setTimeout(() => {
+            document.getElementById('game-setup').style.display = 'none';
+            document.getElementById('game-play').style.display = 'block';
+            
+            // 초기화
+            relayTurn = 1;
+            relayStory = "";
+            document.getElementById('full-text-display').innerText = "(아직 작성된 이야기가 없습니다)";
+            runRelayLogic();
+        }, 2000);
+    }
+
+    function runRelayLogic() {
+        document.getElementById('turn-indicator').innerText = relayTurn + " / 5";
+        document.getElementById('current-player').innerText = "👤 " + relayTurn + "번째 팀원 순서";
+        
+        if(relayTurn === 3) {
+            // 내 차례
+            document.getElementById('current-player').innerText = "👤 나의 순서!";
+            document.getElementById('gameStoryInput').disabled = false;
+            document.getElementById('gameStoryInput').placeholder = "이전 이야기에 이어서 작성해주세요!";
+            document.getElementById('nextTurnBtn').style.display = 'block';
+            document.getElementById('teamLeaderBtn').style.display = 'inline-block';
+            alert("나의 순서가 되었습니다! 이야기를 이어주세요.");
+        } else {
+            // 다른 사람 차례 시뮬레이션
+            document.getElementById('gameStoryInput').disabled = true;
+            document.getElementById('gameStoryInput').placeholder = "다른 팀원이 이야기를 작성 중입니다... ✍️";
+            document.getElementById('nextTurnBtn').style.display = 'none';
+            document.getElementById('teamLeaderBtn').style.display = 'none';
+            
+            setTimeout(() => {
+                let mockText = relayMockTexts[relayTurn - 1];
+                relayStory += (relayStory ? " " : "") + mockText;
+                document.getElementById('full-text-display').innerText = relayStory;
+                
+                if(relayTurn < maxRelayTurns) {
+                    relayTurn++;
+                    runRelayLogic();
+                } else {
+                    finishRelayGame();
+                }
+            }, 2500); // 2.5초 후 다음 사람으로 넘어감
+        }
+    }
+
+    function askTeamLeader() {
+        const input = document.getElementById('gameStoryInput');
+        input.value = "그때 울퉁이 감자가 용기를 내어 ";
+        alert("팀장(동네이장님)이 힌트를 주었습니다! 문장을 완성해보세요.");
+    }
+
+    function submitMyTurn() {
+        const input = document.getElementById('gameStoryInput').value;
+        if(!input) { alert("이야기를 조금이라도 작성해주세요!"); return; }
+
+        relayStory += (relayStory ? " " : "") + input;
+        document.getElementById('full-text-display').innerText = relayStory;
+        document.getElementById('gameStoryInput').value = '';
+        
+        relayTurn++;
+        runRelayLogic();
+    }
+
+    function finishRelayGame() {
+        alert('🎉 5명의 릴레이 이야기가 하나의 글로 완성되었습니다! (100P 획득)');
+        const myStories = document.getElementById('my-stories-list');
+        if(myStories.innerText.includes('아직')) myStories.innerHTML = '';
+        myStories.innerHTML = '<div style="background:#f1f8e9; padding:15px; border-radius:10px; margin-bottom:10px;"><strong>[감자구조대 팀 완성작]</strong><br><br>' + relayStory + '</div>' + myStories.innerHTML;
+        
+        // 상태 초기화 및 뷰 전환
+        document.getElementById('game-play').style.display = 'none';
+        document.getElementById('game-setup').style.display = 'block';
+        document.getElementById('matchBtn').style.display = 'block';
+        document.getElementById('matchStatus').style.display = 'none';
+        
+        goPage('mypage-page', document.querySelectorAll('.nav-item')); 
+    }
+
+    // --- 5. 실시간 수다방 ---
+    function postCommunity() {
+        const text = document.getElementById('commText').value;
+        if(!text) return;
+
+        const feed = document.getElementById('community-feed');
+        const myPost = document.createElement('div');
+        myPost.className = 'chat-bubble mine'; 
+        myPost.innerHTML = '<p style="font-size: 26px; color:#f57c00;"><strong>나 (' + currentUserName + ')</strong></p><p>' + text + '</p>';
+        feed.insertBefore(myPost, feed.firstChild); 
+        document.getElementById('commText').value = '';
+    }
+
+    function startRealTimeChat() {
+        const fakeMessages = [
+            "오늘 못난이 감자 일러스트 너무 귀엽네요 ㅋㅋ", 
+            "다들 릴레이 게임 무슨 주제로 걸렸나요?", 
+            "포인트 1000점 모아서 꼭 상품 받아야지!!", 
+            "비밀농장 캐릭터한테 밥 주고 왔어요 🍎",
+            "여기 숲속 음악 틀어놓으니 힐링되네요 💚"
+        ];
+        const names = ["사과나무", "감자러버", "제주도당근", "초보농부", "요리장인"];
+        
+        setInterval(function() {
+            if(document.getElementById('community-page').classList.contains('active')) {
+                const randomMsg = fakeMessages[Math.floor(Math.random() * fakeMessages.length)];
+                const randomName = names[Math.floor(Math.random() * names.length)];
+                
+                const feed = document.getElementById('community-feed');
+                const newPost = document.createElement('div');
+                newPost.className = 'chat-bubble';
+                newPost.innerHTML = '<p style="font-size: 26px; color:#388e3c;"><strong>' + randomName + ' (방금)</strong></p><p>' + randomMsg + '</p>';
+                feed.insertBefore(newPost, feed.firstChild);
+            }
+        }, 5000); // 5초마다 실시간으로 올라옴
+    }
+
+    // --- 7. 레시피 사진 업로드 및 미리보기 ---
+    let uploadedImageSrc = "";
+    
+    function previewRecipeImage(event) {
+        const file = event.target.files;
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedImageSrc = e.target.result;
+                const previewImg = document.getElementById('recipePreview');
+                previewImg.src = uploadedImageSrc;
+                previewImg.style.display = 'block';
+                document.getElementById('uploadSuccess').style.display = 'block';
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function submitRecipe() {
+        const title = document.getElementById('recipeTitle').value;
+        const desc = document.getElementById('recipeDesc').value;
+        if(!title || !desc) { alert('제목과 내용을 모두 적어주세요!'); return; }
+
+        const feed = document.getElementById('recipe-feed');
+        const newFeed = document.createElement('div');
+        newFeed.className = 'card';
+        newFeed.style.cssText = 'border-color: #ffb74d;';
+        
+        let imgHtml = uploadedImageSrc ? '<img src="' + uploadedImageSrc + '" style="width:100%; border-radius:15px; margin:10px 0;">' : '';
+        
+        newFeed.innerHTML = '<h4 style="font-size:30px;">🍽️ ' + title + '</h4>' + imgHtml + '<p style="color:#666;">' + desc + '</p><div style="font-size:20px; color:#f57c00; margin-top:10px;">- ' + currentUserName + ' 님 작성 (방금)</div>';
+        feed.insertBefore(newFeed, feed.firstChild);
+
+        const myRecipes = document.getElementById('my-recipes-list');
+        if(myRecipes.innerText.includes('아직')) myRecipes.innerHTML = '';
+        const myRec = document.createElement('div');
+        myRec.style.cssText = "background:#fff3e0; padding:10px; border-radius:10px; margin-bottom:10px;";
+        myRec.innerHTML = '<strong>' + title + '</strong><br><span style="font-size:20px;">' + desc + '</span>';
+        myRecipes.insertBefore(myRec, myRecipes.firstChild);
+
+        alert('레시피가 공유되었습니다!');
+        
+        // 폼 초기화
+        document.getElementById('recipeTitle').value = '';
+        document.getElementById('recipeDesc').value = '';
+        document.getElementById('recipeImage').value = '';
+        document.getElementById('recipePreview').style.display = 'none';
+        document.getElementById('uploadSuccess').style.display = 'none';
+        uploadedImageSrc = "";
+    }
+
+    // --- 4. 농장 캐릭터 애니메이션 및 행동 ---
+    const comfortWords = [
+        "오늘 하루도 고생 많았어! 💚",
+        "조금 쉬어가도 괜찮아. 내가 응원할게! ✨",
+        "넌 겉모습보다 내면이 꽉 찬 멋진 사람이야!",
+        "울퉁불퉁하면 어때, 맛만 좋으면 그만이지! 🥔",
+        "네가 최고야! 항상 널 응원할게! 🌟"
+    ];
+
+    function showComfortWord(id) {
+        const bubble = document.getElementById('bubble-' + id);
+        if (!bubble) return;
+        
+        const randomWord = comfortWords[Math.floor(Math.random() * comfortWords.length)];
+        bubble.innerText = randomWord;
+        bubble.style.display = 'block';
+        
+        setTimeout(() => {
+            bubble.style.display = 'none';
+        }, 3000);
+    }
+
+    function feedCharacter(barId, charId, id) {
+        const bar = document.getElementById(barId);
+        const char = document.getElementById(charId);
+        if (!bar || !char) return;
+        
+        let currentWidth = parseInt(bar.style.width) || 0;
+        if (currentWidth < 100) {
+            currentWidth += 20;
+            if (currentWidth > 100) currentWidth = 100;
+            bar.style.width = currentWidth + '%';
+        }
+        
+        char.classList.add('eating');
+        setTimeout(() => {
+            char.classList.remove('eating');
+        }, 1200);
+
+        const bubble = document.getElementById('bubble-' + id);
+        bubble.innerText = "냠냠! 너무 맛있다 🍎";
+        bubble.style.display = 'block';
+        setTimeout(() => { bubble.style.display = 'none'; }, 2000);
+    }
+
+    function playWithCharacter(charId, id) {
+        const char = document.getElementById(charId);
+        if (!char) return;
+
+        char.classList.add('playing');
+        setTimeout(() => {
+            char.classList.remove('playing');
+        }, 1600);
+
+        const bubble = document.getElementById('bubble-' + id);
+        bubble.innerText = "야호! 신난다 ⚽";
+        bubble.style.display = 'block';
+        setTimeout(() => { bubble.style.display = 'none'; }, 2000);
+    }
+
+    // --- 8. 명예의 전당 모달창 제어 ---
+    function openModal(name, games, leader, member, works) {
+        document.getElementById('modalName').innerText = name;
+        document.getElementById('modalGames').innerText = games;
+        document.getElementById('modalLeader').innerText = leader;
+        document.getElementById('modalMember').innerText = member;
+        document.getElementById('modalWorks').innerText = works;
+        
+        document.getElementById('profileModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('profileModal').style.display = 'none';
+    }
+</script>
+</body>
+</html>
